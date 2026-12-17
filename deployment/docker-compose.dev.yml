@@ -90,6 +90,12 @@ services:
       PROJECT_ID: ${PROJECT_ID:-}
       STORAGE_SERVICE_KEY: ${STORAGE_SERVICE_KEY:-}
       STORAGE_BUCKET_NAME: ${STORAGE_BUCKET_NAME:-}
+      SPLITTER_BUCKET_NAME: ${SPLITTER_BUCKET_NAME:-}
+      SPLITTER_GROUP_NAME: ${SPLITTER_GROUP_NAME:-}
+      SPLITTER_FIELD_MASK: ${SPLITTER_FIELD_MASK:-text,entities,pages.pageNumber}
+      SPLITTER_MAX_BATCH_SIZE: ${SPLITTER_MAX_BATCH_SIZE:-5000}
+      SPLITTER_FILE_EXTENSION: ${SPLITTER_FILE_EXTENSION:-.pdf}
+      PROCESSING_JOB_MODE: ${PROCESSING_JOB_MODE:-background}
       token_uri: ${token_uri:-}
       client_id: ${client_id:-}
       client_secret: ${client_secret:-}

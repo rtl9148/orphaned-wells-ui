@@ -196,6 +196,26 @@ export const uploadDocument = (data: FormData, project_id: string, user_email: a
   });
 };
 
+export const uploadSplitterDocuments = (data: FormData) => {
+  return fetch(BACKEND_URL + "/upload_splitter_documents", {
+    method: "POST",
+    mode: CORS_MODE,
+    body: data,
+  });
+};
+
+export const getSplitterJobStatus = (jobId: string) => {
+  return fetch(`${BACKEND_URL}/splitter_jobs/${encodeURIComponent(jobId)}`, {
+    mode: CORS_MODE,
+  });
+};
+
+export const getSplitterJobDownload = (jobId: string) => {
+  return fetch(`${BACKEND_URL}/splitter_jobs/${encodeURIComponent(jobId)}/download`, {
+    mode: CORS_MODE,
+  });
+};
+
 export const batchProcessDocuments = (project_id: string, data: any) => {
   return fetch(BACKEND_URL + "/batch_process_documents/" + project_id, {
     method: "POST",

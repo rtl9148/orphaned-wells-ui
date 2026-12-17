@@ -289,15 +289,17 @@ export interface WhitespaceDetectionResult {
 }
 
 export interface RepoProcessor {
+    "Processor Type"?: string;
     "Processor Name": string;
     "Model Name": string;
     "Processor ID": string;
     "Model ID": string;
-    "lastUpdated": string;
+    "lastUpdated"?: string;
     "img"?: string;
     "documentType"?: string;
     "displayName"?: string;
     "attributes"?: Attribute[];
+    "processor_labels"?: string[];
 }
 
 export interface MongoProcessor {
@@ -594,6 +596,37 @@ export interface TableFiltersProps {
 export interface UploadDocumentsModalProps {
     setShowModal: (show: boolean) => void;
     handleUploadDocument: (file: File, runCleaningFunctions: boolean, refresh?: boolean) => void;
+}
+
+export interface UploadSplitterDocumentsModalProps {
+    setShowModal: (show: boolean) => void;
+    splitterProcessors?: RepoProcessor[];
+    onUploadSuccess?: () => void;
+}
+
+export interface SplitterJobStatus {
+    job_id: string;
+    status: "queued" | "dispatched" | "processing" | "completed" | "failed";
+    processor_name?: string;
+    processor_id?: string;
+    processor_version_id?: string;
+    bucket_name?: string;
+    group_name?: string | null;
+    uploaded_files?: string[];
+    total_output_files?: number;
+    document_type_counts?: Record<string, number>;
+    zip_filename?: string | null;
+    error?: string | null;
+    created_at?: number;
+    completed_at?: number | null;
+    expires_at?: number | null;
+}
+
+export interface SplitterJobDownloadResponse {
+    job_id: string;
+    download_url: string;
+    filename: string;
+    expires_at?: number | null;
 }
 
 export interface UploadProcessorProps {
