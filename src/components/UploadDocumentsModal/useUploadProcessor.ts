@@ -15,10 +15,27 @@ const PROCESSOR_LABELS: Record<number, string> = {
   8: "Processor importing",
 };
 
-const useUploadProcessor = (recordGroupId: string, onReady: (ready: boolean) => void) => {
+export interface UploadProcessorApi {
+  checkStatus: (id: string) => Promise<Response>;
+  deploy: (id: string) => Promise<Response>;
+  undeploy: (id: string) => Promise<Response>;
+}
+
+const DEFAULT_PROCESSOR_API: UploadProcessorApi = {
+  checkStatus: checkProcessorStatus,
+  deploy: deployProcessor,
+  undeploy: undeployProcessor,
+};
+
+const useUploadProcessor = (
+  recordGroupId: string,
+  onReady: (ready: boolean) => void,
+  api: UploadProcessorApi = DEFAULT_PROCESSOR_API
+) => {
   const [state, setState] = useState<number | null>(null);
   const [error, setError] = useState("");
   const controls = useRef<{retry: () => void; changeDeployment: () => void} | null>(null);
+  const {checkStatus, deploy, undeploy} = api;
 
   useEffect(() => {
     let cancelled = false;
@@ -32,17 +49,22 @@ const useUploadProcessor = (recordGroupId: string, onReady: (ready: boolean) => 
       setError(message);
       onReady(value === 1 && !message);
     };
+    if (!recordGroupId) {
+      update(null);
+      controls.current = null;
+      return;
+    }
     const fail = (message: string) => {
       clearTimeout(timer);
       transition = null;
       update(null, message);
     };
     const validState = (value: unknown): value is number => typeof value === "number" && value in PROCESSOR_LABELS;
-    const unavailableMessage = "Processor not found or its status is unavailable. Check the record group's processor configuration and retry the status check.";
+    const unavailableMessage = "Processor not found or its status is unavailable. Check the processor configuration and retry the status check.";
     const check = () => {
       clearTimeout(timer);
       const request = ++revision;
-      callAPI(checkProcessorStatus, [recordGroupId], (value: unknown) => {
+      callAPI(checkStatus, [recordGroupId], (value: unknown) => {
         if (cancelled || request !== revision) return;
         if (!validState(value)) {
           fail(value === 7 ? "Processor failed. Check its configuration and retry the status check." : unavailableMessage);
@@ -64,7 +86,7 @@ const useUploadProcessor = (recordGroupId: string, onReady: (ready: boolean) => 
         if (value !== 1 && value !== 3) timer = setTimeout(check, POLL_INTERVAL);
       }, (failure, status) => {
         if (cancelled || request !== revision) return;
-        fail(status === 404 ? "Processor not found. Check the record group's processor configuration." : "Unable to check processor status. Retry the status check.");
+        fail(status === 404 ? "Processor not found. Check the processor configuration." : "Unable to check processor status. Retry the status check.");
       });
     };
     const changeDeployment = () => {
@@ -76,7 +98,7 @@ const useUploadProcessor = (recordGroupId: string, onReady: (ready: boolean) => 
       clearTimeout(timer);
       const request = ++revision;
       update(pending);
-      callAPI(undeploying ? undeployProcessor : deployProcessor, [recordGroupId], (value: unknown) => {
+      callAPI(undeploying ? undeploy : deploy, [recordGroupId], (value: unknown) => {
         if (cancelled || request !== revision) return;
         if (value === complete) {
           transition = null;
@@ -102,12 +124,18 @@ const useUploadProcessor = (recordGroupId: string, onReady: (ready: boolean) => 
       clearTimeout(timer);
       controls.current = null;
     };
-  }, [recordGroupId, onReady]);
+  }, [recordGroupId, onReady, checkStatus, deploy, undeploy]);
 
   return {
     state,
     error,
-    status: error ? "Processor unavailable" : state === null ? "Checking processor" : PROCESSOR_LABELS[state],
+    status: !recordGroupId
+      ? "Select a processor"
+      : error
+        ? "Processor unavailable"
+        : state === null
+          ? "Checking processor"
+          : PROCESSOR_LABELS[state],
     retry: () => controls.current?.retry(),
     changeDeployment: () => controls.current?.changeDeployment(),
   };

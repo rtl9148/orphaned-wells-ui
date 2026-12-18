@@ -216,6 +216,36 @@ export const getSplitterJobDownload = (jobId: string) => {
   });
 };
 
+export const checkSplitterProcessorStatus = (processorId: string) => {
+  return fetch(
+    `${BACKEND_URL}/check_splitter_processor_status/${encodeURIComponent(processorId)}`,
+    {
+      method: "GET",
+      mode: CORS_MODE,
+    }
+  );
+};
+
+export const deploySplitterProcessor = (processorId: string) => {
+  return fetch(
+    `${BACKEND_URL}/deploy_splitter_processor/${encodeURIComponent(processorId)}`,
+    {
+      method: "POST",
+      mode: CORS_MODE,
+    }
+  );
+};
+
+export const undeploySplitterProcessor = (processorId: string) => {
+  return fetch(
+    `${BACKEND_URL}/undeploy_splitter_processor/${encodeURIComponent(processorId)}`,
+    {
+      method: "POST",
+      mode: CORS_MODE,
+    }
+  );
+};
+
 export const batchProcessDocuments = (project_id: string, data: any) => {
   return fetch(BACKEND_URL + "/batch_process_documents/" + project_id, {
     method: "POST",
